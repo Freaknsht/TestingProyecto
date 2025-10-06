@@ -3,7 +3,7 @@ const taskForm = document.getElementById("taskForm");
 const taskList = document.getElementById("taskList");
 
 // Mostrar tareas
-const mostrar = (tasks) => {
+export const mostrar = (tasks) => {
   taskList.innerHTML = "";
   tasks.forEach((task, index) => {
     const row = `

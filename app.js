@@ -28,6 +28,12 @@ app.get("/api/tasks", async (req, res) => {
 // Crear tarea
 app.post("/api/tasks", async (req, res) => {
   const { descripcion } = req.body;
+
+  //Correcion de test error 5
+  if (!descripcion || descripcion.trim() === "") {
+    return res.status(400).json({ error: "La descripción es obligatoria" });
+  }
+
   try {
     const result = await pool.query(
       "INSERT INTO tasks (descripcion, estado) VALUES ($1, 'pendiente') RETURNING *",
@@ -48,6 +54,11 @@ app.put("/api/tasks/:id", async (req, res) => {
       "UPDATE tasks SET estado=$1 WHERE id=$2 RETURNING *",
       [estado, id]
     );
+    //Correcion de test error 6
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Tarea no encontrada" });
+    }
+
     res.json(result.rows[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -69,5 +80,10 @@ app.delete("/api/tasks/:id", async (req, res) => {
 });
 
 
-app.listen(3000, () => console.log("Servidor en puerto 3000"));
+module.exports = { app, pool };
+
+// solo levantamos el server si se ejecuta directamente
+if (require.main === module) {
+  app.listen(3000, () => console.log("Servidor en puerto 3000"));
+}
 
